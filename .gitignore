@@ -20,3 +20,19 @@ mlartifacts/
 # Documentos y evidencias locales
 docs/
 evidencias/
+
+# Almacenamiento local de MLflow
+mlflow.db*
+mlruns/
+mlartifacts/
+artifacts/
+
+# Reportes generados durante la ejecucion
+model/validacion_datos.json
+model/optimizacion.json
+model/registro_versiones.json
+
+mlflow.db*
+mlruns/
+mlartifacts/
+artifacts/

@@ -29,16 +29,20 @@ jobs:
       - name: Instalar dependencias
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt -r requirements-dev.txt
+          pip install -r requirements.txt -r requirements-dev.txt -r requirements-mlops.txt
           pip check
 
       # Validar la calidad de los datos
       - name: Validar datos de entrenamiento
         run: python scripts/validar_datos.py
 
-      # Entrenar el modelo de forma reproducible
-      - name: Entrenar modelo
-        run: python training/train.py
+      # Entrenamiento y registro de experimentos
+      - name: Entrenar modelo y registrar MLflow
+        run: python scripts/registrar_mlflow.py
+
+      # Evaluar configuraciones alternativas
+      - name: Optimizar modelo
+        run: python scripts/optimizar_modelo.py
 
       # Ejecutar pruebas automatizadas
       - name: Ejecutar pruebas
@@ -56,6 +60,8 @@ jobs:
             model/metricas_evaluacion.json
             model/intent_model.joblib
             model/validacion_datos.json
+            model/optimizacion.json
+            mlflow.db
 
       # Construir imagen Docker
       - name: Construir Docker

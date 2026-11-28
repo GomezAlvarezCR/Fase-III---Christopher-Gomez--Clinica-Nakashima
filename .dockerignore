@@ -13,3 +13,13 @@ scripts/
 README.md
 REPORTE_BORRADOR.md
 RESULTADOS_PRUEBAS.txt
+
+# Almacenamiento local de MLOps
+.venv/
+.git/
+mlflow.db*
+mlruns/
+mlartifacts/
+artifacts/
+evidencias/
+.pytest_cache/
