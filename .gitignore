@@ -1,0 +1,22 @@
+.venv/
+venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+.DS_Store
+
+# Configuraciones privadas
+.env
+.env.*
+*.pem
+*.key
+
+# Registros y archivos temporales
+mlruns/
+mlartifacts/
+*.log
+*.db
+
+# Documentos y evidencias locales
+docs/
+evidencias/
