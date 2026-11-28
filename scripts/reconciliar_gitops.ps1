@@ -49,11 +49,17 @@ $contenedor = docker ps -aq --filter "name=^/nakashima-ia-fase3$"
 Verificar-Comando
 
 if ($contenedor) {
-    $actual = docker inspect --format '{{index .Config.Labels "git_commit"}}' nakashima-ia-fase3
+    $inspeccion = docker inspect nakashima-ia-fase3 | ConvertFrom-Json
     Verificar-Comando
 
-    $estado = docker inspect --format '{{.State.Health.Status}}' nakashima-ia-fase3
+    $actual = $inspeccion[0].Config.Labels.git_commit
     Verificar-Comando
+
+    if (-not $inspeccion[0].State.Running) {
+        $estado = "detenido"
+    } else {
+        $estado = $inspeccion[0].State.Health.Status
+}
 }
 
 Write-Host "Commit deseado: $deseado"
@@ -90,7 +96,10 @@ if ($health.estado -ne "ok" -or
 
 }
 
-$final = docker inspect --format '{{index .Config.Labels "git_commit"}}' nakashima-ia-fase3
+$inspeccionFinal = docker inspect nakashima-ia-fase3 | ConvertFrom-Json
+Verificar-Comando
+
+$final = $inspeccionFinal[0].Config.Labels.git_commit
 Verificar-Comando
 
 if ($final -ne $deseado) {
