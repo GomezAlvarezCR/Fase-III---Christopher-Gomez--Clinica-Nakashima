@@ -73,6 +73,45 @@ jobs:
           docker run -d --name nakashima-ci -p 8000:8000 nakashima-ia:ci
           curl --fail --retry 15 --retry-all-errors --retry-delay 2 --max-time 5 http://localhost:8000/health
 
+
+      # Monitorear el servicio desplegado
+      - name: Monitoreo operativo
+        run: python scripts/monitoreo_operativo.py
+
+      # Verificar indicadores operativos
+      - name: Validar indicadores de monitoreo
+        run: |
+          python - <<'PY'
+          import json
+
+          with open("evidencias/monitoreo_resultados.json", encoding="utf-8") as f:
+              reporte = json.load(f)
+
+          for nombre in ["trafico_normal", "trafico_alterado"]:
+              datos = reporte[nombre]
+
+              assert datos["disponibilidad"] >= 0.99
+              assert datos["latencia_p95_ms"] is not None
+              assert datos["latencia_p95_ms"] <= 500
+              assert datos["cumplimiento_derivacion_clinica"] == 1.0
+
+          assert "CAMBIO_DISTRIBUCION" in reporte["alertas"]
+
+          print("Indicadores operativos aprobados.")
+          print("Alerta de drift detectada correctamente.")
+          PY
+
+      # Conservar evidencia del monitoreo
+      - name: Guardar evidencias de monitoreo
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidencias-monitoreo
+          path: |
+            evidencias/monitoreo_resultados.json
+            evidencias/monitoreo_auditoria.jsonl
+
+
       # Registrar resultados del contenedor
       - name: Logs del contenedor
         if: always()
