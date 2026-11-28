@@ -32,6 +32,10 @@ jobs:
           pip install -r requirements.txt -r requirements-dev.txt
           pip check
 
+      # Validar la calidad de los datos
+      - name: Validar datos de entrenamiento
+        run: python scripts/validar_datos.py
+
       # Entrenar el modelo de forma reproducible
       - name: Entrenar modelo
         run: python training/train.py
@@ -51,6 +55,7 @@ jobs:
             resultados_ci.xml
             model/metricas_evaluacion.json
             model/intent_model.joblib
+            model/validacion_datos.json
 
       # Construir imagen Docker
       - name: Construir Docker
