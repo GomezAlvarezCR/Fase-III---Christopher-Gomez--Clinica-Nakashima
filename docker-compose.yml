@@ -1,0 +1,45 @@
+
+# Configuracion declarativa del despliegue
+# Proyecto Fase III - Clinica Nakashima
+
+services:
+  nakashima-ia:
+    build:
+      context: .
+      dockerfile: Dockerfile
+
+    image: nakashima-ia:baseline
+
+    container_name: nakashima-ia-fase3
+
+    ports:
+      - "127.0.0.1:8000:8000"
+
+    restart: unless-stopped
+
+    environment:
+      APP_ENV: simulacion
+      MODEL_VERSION: "1.0.0"
+
+    labels:
+      proyecto: "Clinica Nakashima Fase III"
+      git_commit: "${GIT_COMMIT:-local}"
+      modelo: "baseline"
+      entorno: "simulacion"
+
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
