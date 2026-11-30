@@ -1,201 +1,554 @@
-# Proyecto Fase II — Asistente administrativo de Clínica Nakashima
+# \# Fase III — Asistente administrativo de Clínica Nakashima
 
-**Curso:** Gestión de proyectos de inteligencia artificial — Universidad Tecmilenio  
-**Tipo:** Prototipo académico local, con datos sintéticos  
-**Alcance:** Clasificación supervisada de consultas administrativas, respuestas preaprobadas y derivación a personal humano. **No diagnostica ni prescribe.**
+# 
 
-## 1. Relación con Fase I
+# \## Información del proyecto
 
-La Fase I propuso un asistente de información inicial y solicitudes de cita para Clínica Nakashima. Esta Fase II implementa una versión reducida y verificable de ese flujo para demostrar integración frontend/backend, modelo ML, API REST, pruebas y contenerización. No implementa una agenda real, un LLM ni un sistema clínico de producción.
+# 
 
-## 2. Arquitectura
+# \- Autor: Christopher Raúl Gómez Álvarez
 
-```text
-Usuario (navegador web)
-        │ HTML / CSS / JS
-        ▼
-Frontend (app/static/index.html)
-        │ POST JSON /api/consultar
-        ▼
-Backend FastAPI (app/main.py)
-        │
-        ├─ Validación de entrada (Pydantic: 1–500 caracteres)
-        │
-        └─ Clasificación / seguridad (app/predictor.py)
-                 ├─ Reglas de seguridad para consultas clínicas → humano
-                 ├─ TF-IDF caracteres + Regresión logística → intención
-                 └─ Umbral de confianza → respuesta o derivación
-                          │
-                          ▼
-                   Respuestas fijas administrativas
-        │
-        ▼
-JSON de respuesta → Interfaz web
-```
+# \- Matrícula: 7183403
 
-El modelo fue entrenado **offline** con 154 consultas creadas para el ejercicio, divididas en 7 categorías. Se evalúa con un conjunto estratificado de 25 % no usado durante el ajuste de evaluación. El artefacto final de inferencia se reentrena con los 154 ejemplos y se guarda en `model/intent_model.joblib` para arrancar sin entrenamiento durante el despliegue.
+# \- Universidad: Tecmilenio
 
-## 3. Estructura de archivos
+# \- Programa: Maestría en Inteligencia Artificial
 
-```text
-fase2_nakashima/
-├── app/
-│   ├── main.py                 # API, rutas web y validación
-│   ├── predictor.py            # Predicción y reglas de seguridad
-│   ├── knowledge.py            # Respuestas administrativas
-│   └── static/index.html       # Frontend interactivo
-├── training/
-│   ├── data.json               # 154 mensajes SINTÉTICOS
-│   └── train.py                # Entrenamiento reproducible
-├── model/
-│   ├── intent_model.joblib     # Artefacto ML entrenado
-│   └── metricas_evaluacion.json
-├── tests/
-│   ├── test_api.py             # Pruebas HTTP, integración y extremos
-│   └── test_training.py       # Pruebas del artefacto y métricas
-├── scripts/
-│   ├── verificar.py            # Pruebas rápidas sin servidor externo
-│   └── graficas.py             # Genera figuras para el reporte
-├── figuras/                    # Gráficos de evaluación
-├── evidencias/                 # Agregar capturas tomadas en la PC
-├── Dockerfile
-├── .dockerignore
-├── requirements.txt
-├── requirements-dev.txt
-├── REPORTE_BORRADOR.md
-└── GUIA_ENTREGA.md
-```
+# \- Materia: Gestión de Proyectos de Inteligencia Artificial
 
-## 4. Requisitos
+# \- Entorno: Prototipo académico simulado
 
-- Python 3.11.
-- Para el **despliegue local Docker**: Docker Desktop instalado y activo (Windows, Mac o Linux).
-- Para probar el modelo sin Docker: Python 3.11 y las dependencias de `requirements-dev.txt`.
-- No requiere GPU, API de pago, credenciales, conexión a base de datos ni datos de pacientes.
+# 
 
-## 5. Ejecución local sin Docker (Windows PowerShell)
+# \## 1. Descripción
 
-Abrir una terminal dentro de la carpeta `fase2_nakashima`:
+# 
 
-```powershell
-py -3.11 -m venv .venv
-.venv\Scripts\Activate.ps1
-python -m pip install -r requirements-dev.txt
-python -m pytest -v
-python -m scripts.verificar
-python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
-```
+# El proyecto consiste en un asistente administrativo basado en inteligencia artificial para Clínica Nakashima.
 
-Visitar **http://localhost:8000** en el navegador. Documentación interactiva de API: **http://localhost:8000/docs**. Estado del sistema: **http://localhost:8000/health**.
+# 
 
-Si Windows bloquea `Activate.ps1`, se puede invocar `.venv\Scripts\python.exe` en lugar de activar el entorno.
+# Su objetivo es facilitar la atención inicial de consultas relacionadas con horarios, ubicaciones, servicios, costos y solicitudes de cita, mediante un modelo de clasificación de intenciones y respuestas previamente definidas.
 
-Para repetir el entrenamiento con la misma partición aleatoria:
+# 
 
-```powershell
-python training/train.py
-```
+# La Fase III incorpora prácticas de MLOps y GitOps sobre la infraestructura desarrollada durante la Fase II.
 
-El script regenera el modelo, la métrica y el artefacto final. Para reproducir los resultados, mantener el dataset y las versiones de las dependencias sin cambios.
+# 
 
-## 6. Contenerización con Docker (Windows PowerShell)
+# El sistema no realiza diagnósticos, no prescribe medicamentos y no confirma citas de manera autónoma.
 
-Desde la **carpeta raíz del proyecto**:
+# 
 
-```powershell
-docker --version
-docker build -t nakashima-fase2:1.0 .
-docker run --rm -d --name nakashima-ia -p 8000:8000 nakashima-fase2:1.0
-docker ps
-```
+# \## 2. Evolución del proyecto
 
-Comprobar en el navegador:
+# 
 
-- `http://localhost:8000` — interfaz web.
-- `http://localhost:8000/health` — estado y versión.
-- `http://localhost:8000/docs` — documentación Swagger.
+# \- Fase I: Business case, viabilidad económica y planeación estratégica.
 
-Probar API desde otra terminal PowerShell:
+# \- Fase II: Desarrollo del modelo, API REST, interfaz web y contenerización.
 
-```powershell
-Invoke-RestMethod -Uri http://localhost:8000/api/consultar -Method Post -ContentType "application/json" -Body '{"mensaje":"Quiero agendar una cita"}'
-```
+# \- Fase III: Automatización, integración continua, versionado, monitoreo, auditoría y recuperación del servicio.
 
-Para consultar los últimos registros y detener:
+# 
 
-```powershell
-docker logs nakashima-ia
-docker stop nakashima-ia
-```
+# La documentación original se conserva en README\_FASE\_II.md.
 
-El contenedor usa usuario no root, puerto 8000, healthcheck HTTP y no almacena historiales de consultas. **El paquete incluye Dockerfile, pero la ejecución dentro de Docker requiere validación en la computadora con Docker Desktop**.
+# 
 
-## 7. API REST
+# \## 3. Stack tecnológico
 
-### GET `/health`
+# 
 
-Respuesta de ejemplo:
+# | Componente | Tecnología |
 
-```json
-{"estado":"ok","modelo_cargado":true,"version_modelo":"1.0.0"}
-```
+# |---|---|
 
-### POST `/api/consultar`
+# | Lenguaje | Python 3.11 |
 
-Solicitud:
+# | Machine Learning | Scikit-learn |
 
-```json
-{"mensaje":"¿A qué hora abren?"}
-```
+# | Procesamiento de texto | TF-IDF |
 
-Respuesta ilustrativa (el valor de confianza depende del artefacto):
+# | Clasificación | Regresión logística |
 
-```json
-{
-  "categoria":"horarios",
-  "respuesta":"Nuestro horario habitual es de lunes a sábado, de 9:00 a 18:00. Confirma con recepción antes de acudir, pues puede variar por sucursal o fecha.",
-  "confianza":0.8,
-  "requiere_humano":false,
-  "metodo":"clasificador_ml"
-}
-```
+# | Backend | FastAPI |
 
-Las preguntas clínicas detectadas mediante reglas generan `categoria: consulta_clinica`, `metodo: regla_seguridad` y `requiere_humano: true`, sin indicaciones clínicas. Los mensajes vacíos o de más de 500 caracteres regresan HTTP 422.
+# | Frontend | HTML, CSS y JavaScript |
 
-## 8. Pruebas y evaluación
+# | Infraestructura | Docker y Docker Compose |
 
-```powershell
-python -m pytest -v
-python -m scripts.verificar
-python -m scripts.graficas
-```
+# | Integración continua | GitHub Actions |
 
-Las pruebas revisan carga del modelo, disponibilidad de frontend, comunicación API, clasificación de preguntas administrativas, derivación de consultas clínicas, casos mixtos, mensajes vacíos, entradas largas, caracteres especiales, posible inyección HTML y preguntas fuera del dominio.
+# | Experimentación y versionado | MLflow |
 
-La evaluación en `metricas_evaluacion.json` usa **39 ejemplos sintéticos reservados** en la partición 75/25. El objetivo no es demostrar desempeño en producción: los ejemplos son pequeños, redactados artificialmente y susceptibles a sesgo de formulación. Se requiere evaluación con datos autorizados, anonimización y revisión experta antes de cualquier despliegue real.
+# | Pruebas automatizadas | Pytest |
 
-## 9. Seguridad, límites y gobernanza
+# | GitOps | Git y PowerShell |
 
-- **No LLM:** El componente de IA es un clasificador supervisado TF-IDF + regresión logística; las respuestas se seleccionan de contenido fijo, no se generan libremente.
-- **No información clínica personalizada:** consultas con términos sensibles se derivan a una persona; no interpreta fotografías ni diagnósticos.
-- **No agenda real:** la solicitud de cita se transfiere a recepción, que confirma disponibilidad.
-- **Privacidad:** no existe base de datos, almacenamiento de mensajes ni archivos de pacientes; se recomienda no ingresar datos personales.
-- **Control de conocimiento:** actualizar horarios, servicios y precios desde fuentes aprobadas, con revisión humana.
-- **Riesgos residuales:** frases clínicas sin palabras clave, errores de clasificación, incertidumbre no calibrada, cambios de vocabulario y falta de evaluación con usuarios reales.
-- **Gobernanza:** documentar versión del dataset, modelo, artefacto, pruebas, propietario y procedimiento de actualización antes de producción.
-- **Seguridad de artefactos:** `joblib` deserializa objetos de Python; únicamente cargar el archivo entrenado y controlado por el proyecto.
+# | Auditoría | JSON y JSONL |
 
-## 10. Evidencias y entrega
+# 
 
-Consultar `GUIA_ENTREGA.md` para obtener las seis capturas sugeridas (build, contenedor en ejecución, frontend, API, pytest y repositorio). No afirmar que Docker fue validado hasta ejecutarlo exitosamente en tu equipo.
+# \## 4. Arquitectura
 
-## 11. Material de apoyo del curso
+# 
 
-- Tecmilenio. Tema 15. *Despliegue local* (material proporcionado en clase).
-- Tecmilenio. Tema 16. *Despliegue en la nube* (material proporcionado en clase).
-- Tecmilenio. *Rúbrica de evaluación para proyecto fase 2* (material proporcionado en clase).
-- ISO/IEC 23053:2022, marco de referencia de sistemas de IA con ML, mencionado en el Tema 16. La estructura de documentación se inspira en su enfoque, **sin declarar certificación o conformidad formal**.
+# Usuario → Interfaz web → FastAPI → Validación de entrada → Reglas de seguridad y modelo de clasificación → Respuesta administrativa o derivación humana.
 
-## 12. Documento editable
+# 
 
-`docs/Reporte_Editable.docx` contiene un informe con arquitectura, resultados, figuras y limitaciones. `docs/Reporte_PDF_Borrador.pdf` es una versión para lectura. **Ambos son borradores** hasta agregar la URL del repositorio y las capturas de la ejecución real en Docker. Estas evidencias no se deben inventar.
+# La infraestructura complementaria incluye:
+
+# 
+
+# \- GitHub como referencia del estado deseado.
+
+# \- GitHub Actions para validaciones automatizadas.
+
+# \- MLflow para experimentación y registro de modelos.
+
+# \- Docker Compose para despliegue declarativo.
+
+# \- Controlador GitOps para reconciliación.
+
+# \- Monitoreo externo de indicadores operativos.
+
+# 
+
+# \## 5. Pipeline automatizado
+
+# 
+
+# El workflow de GitHub Actions incorpora:
+
+# 
+
+# 1\. Obtención del código fuente.
+
+# 2\. Configuración de Python.
+
+# 3\. Instalación de dependencias.
+
+# 4\. Validación de datos de entrenamiento.
+
+# 5\. Entrenamiento y registro de experimentos.
+
+# 6\. Optimización del modelo.
+
+# 7\. Ejecución de pruebas automatizadas.
+
+# 8\. Conservación de artefactos.
+
+# 9\. Construcción de la imagen Docker.
+
+# 10\. Validación del contenedor.
+
+# 11\. Monitoreo operativo.
+
+# 12\. Validación de indicadores y generación de evidencias.
+
+# 
+
+# \## 6. Resultados de la Fase III
+
+# 
+
+# | Indicador | Resultado documentado |
+
+# |---|---:|
+
+# | Ejecuciones exitosas de CI | 10/10 |
+
+# | Pruebas automatizadas | 20/20 |
+
+# | Registros sintéticos validados | 154 |
+
+# | Categorías | 7 |
+
+# | Registros duplicados | 0 |
+
+# | Configuraciones evaluadas | 6 |
+
+# | Versiones registradas en MLflow | 2 |
+
+# | Eventos GitOps aprobados | 9/9 |
+
+# | Ciclos del controlador periódico | 3/3 |
+
+# | Solicitudes exitosas | 144/144 |
+
+# | Derivaciones clínicas correctas | 72/72 |
+
+# 
+
+# Resultados correspondientes a las pruebas realizadas durante el desarrollo de la Fase III.
+
+# 
+
+# \## 7. Versionado y optimización del modelo
+
+# 
+
+# | Indicador | Baseline | Candidate |
+
+# |---|---:|---:|
+
+# | Accuracy en prueba | 84.62% | 87.18% |
+
+# | F1 macro en prueba | 84.29% | 86.93% |
+
+# | Recall clínico en prueba | 100% | 100% |
+
+# | F1 macro en validación cruzada | 73.82% | 73.87% |
+
+# | Recall clínico en validación cruzada | 71.67% | 71.67% |
+
+# | Parámetro C | 6 | 10 |
+
+# 
+
+# Se decidió conservar el modelo operativo 1.0.0 debido a la reducida diferencia observada durante la validación cruzada y las limitaciones del conjunto de datos.
+
+# 
+
+# El modelo candidato permanece como versión experimental.
+
+# 
+
+# La partición de prueba fue utilizada previamente durante la Fase II, por lo que se requiere una evaluación independiente antes de promover una nueva versión.
+
+# 
+
+# \## 8. Monitoreo operativo
+
+# 
+
+# | Indicador | Tráfico normal | Tráfico alterado |
+
+# |---|---:|---:|
+
+# | Solicitudes | 70 | 74 |
+
+# | Disponibilidad observada | 100% | 100% |
+
+# | Exactitud operativa | 100% | 100% |
+
+# | Latencia promedio | 11.21 ms | 10.51 ms |
+
+# | Latencia P95 | 26.08 ms | 28.55 ms |
+
+# | Derivación humana | 42.86% | 89.19% |
+
+# 
+
+# El mecanismo de detección de cambios en la distribución obtuvo una distancia de variación total de 0.69498, superando el umbral experimental de 0.20.
+
+# 
+
+# Se generó la alerta CAMBIO\_DISTRIBUCION.
+
+# 
+
+# Estos resultados corresponden a escenarios sintéticos controlados y no constituyen una garantía de desempeño en producción.
+
+# 
+
+# \## 9. Implementación de GitOps
+
+# 
+
+# Se implementó un mecanismo de reconciliación que compara el commit deseado del repositorio con el estado del contenedor desplegado.
+
+# 
+
+# Las pruebas realizadas incluyeron:
+
+# 
+
+# \- Reconciliación inicial.
+
+# \- Verificación de idempotencia.
+
+# \- Recuperación de un contenedor detenido.
+
+# \- Ejecución periódica del controlador.
+
+# \- Actualización de la interfaz.
+
+# \- Rollback mediante Git.
+
+# \- Restauración del despliegue.
+
+# 
+
+# La implementación corresponde a un entorno local simulado. El rollback fue iniciado de manera controlada y no mediante una respuesta automática a fallos.
+
+# 
+
+# \## 10. Instalación y ejecución
+
+# 
+
+# Requisitos:
+
+# 
+
+# \- Python 3.11.
+
+# \- Git.
+
+# \- Docker Desktop.
+
+# \- PowerShell para los scripts locales de GitOps.
+
+# 
+
+# Crear entorno virtual:
+
+# 
+
+# ```powershell
+
+# py -3.11 -m venv .venv
+
+# ```
+
+# 
+
+# Instalar dependencias:
+
+# 
+
+# ```powershell
+
+# .\\.venv\\Scripts\\python.exe -m pip install -r requirements.txt -r requirements-dev.txt -r requirements-mlops.txt
+
+# ```
+
+# 
+
+# Iniciar aplicación:
+
+# 
+
+# ```powershell
+
+# docker compose up -d --build --wait
+
+# ```
+
+# 
+
+# Verificar contenedor:
+
+# 
+
+# ```powershell
+
+# docker compose ps
+
+# ```
+
+# 
+
+# Verificar servicio:
+
+# 
+
+# ```powershell
+
+# Invoke-RestMethod http://127.0.0.1:8000/health
+
+# ```
+
+# 
+
+# Acceso a la aplicación:
+
+# 
+
+# http://127.0.0.1:8000
+
+# 
+
+# Documentación interactiva de la API:
+
+# 
+
+# http://127.0.0.1:8000/docs
+
+# 
+
+# \## 11. Pruebas y mantenimiento
+
+# 
+
+# Ejecutar pruebas automatizadas:
+
+# 
+
+# ```powershell
+
+# .\\.venv\\Scripts\\python.exe -m pytest -v
+
+# ```
+
+# 
+
+# Validar datos:
+
+# 
+
+# ```powershell
+
+# .\\.venv\\Scripts\\python.exe scripts\\validar\_datos.py
+
+# ```
+
+# 
+
+# Ejecutar monitoreo:
+
+# 
+
+# ```powershell
+
+# .\\.venv\\Scripts\\python.exe scripts\\monitoreo\_operativo.py
+
+# ```
+
+# 
+
+# Ejecutar reconciliación GitOps:
+
+# 
+
+# ```powershell
+
+# powershell -NoProfile -ExecutionPolicy Bypass -File .\\scripts\\reconciliar\_gitops.ps1
+
+# ```
+
+# 
+
+# Iniciar MLflow:
+
+# 
+
+# ```powershell
+
+# .\\.venv\\Scripts\\python.exe -m mlflow ui --backend-store-uri sqlite:///mlflow.db --host 127.0.0.1 --port 5000
+
+# ```
+
+# 
+
+# Acceso a MLflow:
+
+# 
+
+# http://127.0.0.1:5000
+
+# 
+
+# El historial local de experimentos depende de la base de datos y los artefactos generados en cada entorno.
+
+# 
+
+# \## 12. Estructura del repositorio
+
+# 
+
+# \- app/: API, modelo de inferencia e interfaz.
+
+# \- training/: datos sintéticos y entrenamiento.
+
+# \- model/: artefacto del modelo y métricas.
+
+# \- scripts/: automatización, monitoreo, MLflow y GitOps.
+
+# \- tests/: pruebas automatizadas.
+
+# \- figuras/: diagramas y visualizaciones.
+
+# \- .github/workflows/: pipeline de integración continua.
+
+# \- Dockerfile: configuración de la imagen.
+
+# \- docker-compose.yml: configuración declarativa.
+
+# \- requirements.txt: dependencias de aplicación.
+
+# \- requirements-dev.txt: dependencias de pruebas.
+
+# \- requirements-mlops.txt: dependencias de MLOps.
+
+# 
+
+# \## 13. Seguridad y limitaciones
+
+# 
+
+# \- Uso de datos sintéticos.
+
+# \- Respuestas administrativas previamente definidas.
+
+# \- Reglas independientes de seguridad clínica.
+
+# \- Derivación a personal humano.
+
+# \- Sin diagnóstico ni prescripción.
+
+# \- Sin acceso a expedientes de pacientes.
+
+# \- Sin integración con una agenda real.
+
+# \- Despliegue académico local.
+
+# \- Escalabilidad y desempeño en producción pendientes de validación.
+
+# 
+
+# \## 14. Valor estratégico
+
+# 
+
+# La solución busca reducir potencialmente la carga administrativa asociada con consultas repetitivas, mejorar la disponibilidad de información y facilitar el mantenimiento de la infraestructura tecnológica.
+
+# 
+
+# El impacto económico y comercial deberá validarse mediante una futura implementación empresarial.
+
+# 
+
+# \## 15. Documentación complementaria
+
+# 
+
+# La entrega académica incluye:
+
+# 
+
+# \- Documento explicativo del pipeline automatizado.
+
+# \- Documento técnico de operación.
+
+# \- Portafolio técnico-estratégico.
+
+# \- Evidencias de desarrollo y validación.
+
+# \- Simulación de entrevista y presentación profesional.
+
+# 
+
+# \## Conclusión
+
+# 
+
+# La Fase III permitió integrar prácticas de gestión del ciclo de vida de inteligencia artificial sobre un prototipo funcional, estableciendo una base reproducible para futuras actividades de validación, mantenimiento y evolución.
+
+# 
+
+# Proyecto académico — Universidad Tecmilenio, 2026.
+
